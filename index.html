@@ -1,0 +1,1479 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="format-detection" content="telephone=no">
+  <title> Bereich</title>
+
+  <style>
+    /* ===== Farbthemen ===== */
+    :root,
+    [data-theme="blau"] {
+      --bg: #eef5ff; --primary: #1c7ed6; --primary-dark: #1864ab;
+      --soft: #f3f8ff; --soft-border: #d0e3fa; --soft-hover: #e3efff;
+      --btn-soft: #d0e3fa; --input-border: #a5c8f3; --shadow: 28, 126, 214;
+    }
+    [data-theme="pink"] {
+      --bg: #fff0f3; --primary: #d6336c; --primary-dark: #b02556;
+      --soft: #fff5f7; --soft-border: #ffe0e8; --soft-hover: #ffe8ef;
+      --btn-soft: #ffe0e8; --input-border: #ffc2d1; --shadow: 214, 51, 108;
+    }
+    [data-theme="gelb"] {
+      --bg: #fff9e6; --primary: #d98e04; --primary-dark: #b07203;
+      --soft: #fffbee; --soft-border: #ffeeba; --soft-hover: #fff3cc;
+      --btn-soft: #ffeeba; --input-border: #ffe08a; --shadow: 217, 142, 4;
+    }
+    [data-theme="rot"] {
+      --bg: #fff1f0; --primary: #e03131; --primary-dark: #b02525;
+      --soft: #fff5f5; --soft-border: #ffd8d8; --soft-hover: #ffe3e3;
+      --btn-soft: #ffd8d8; --input-border: #ffb8b8; --shadow: 224, 49, 49;
+    }
+    [data-theme="gruen"] {
+      --bg: #effaf1; --primary: #2f9e44; --primary-dark: #237a34;
+      --soft: #f4fcf6; --soft-border: #cfeed6; --soft-hover: #e0f6e5;
+      --btn-soft: #cfeed6; --input-border: #a8e0b6; --shadow: 47, 158, 68;
+    }
+    [data-theme="lila"] {
+      --bg: #f6f0ff; --primary: #7048e8; --primary-dark: #5835c0;
+      --soft: #f8f4ff; --soft-border: #e0d4fb; --soft-hover: #ede4ff;
+      --btn-soft: #e0d4fb; --input-border: #c8b4f7; --shadow: 112, 72, 232;
+    }
+
+    /* ===== Grundlayout (nur Handy) ===== */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg);
+      color: #333;
+      text-align: center;
+      margin: 0;
+      padding: calc(env(safe-area-inset-top) + 115px) 14px calc(env(safe-area-inset-bottom) + 100px);
+      min-height: 100vh;
+      min-height: 100dvh;
+      transition: background-color 0.3s;
+    }
+
+    .container {
+      background: white;
+      padding: 24px 18px;
+      border-radius: 22px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      max-width: 460px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      color: var(--primary);
+      font-size: 22px;
+      line-height: 1.3;
+      margin: 0 0 16px;
+      overflow-wrap: anywhere;
+      text-wrap: balance;
+    }
+
+    p {
+      font-size: 17px;
+      line-height: 1.65;
+      margin: 0 0 16px;
+    }
+
+    .date {
+      font-weight: bold;
+      color: var(--primary);
+    }
+
+    img.photo {
+      margin-top: 8px;
+      width: 100%;
+      height: auto;
+      border-radius: 14px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .small-text {
+      display: block;
+      margin-top: 6px;
+      color: #888;
+      font-size: 12px;
+    }
+
+    .page { display: none; }
+    .page.active { display: block; }
+
+    button {
+      -webkit-appearance: none;
+      appearance: none;
+      font-family: inherit;
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      min-height: 48px;
+      padding: 12px 22px;
+      border-radius: 14px;
+      font-size: 17px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    button:active { background-color: var(--primary-dark); }
+
+    input, textarea {
+      -webkit-appearance: none;
+      appearance: none;
+      font-family: inherit;
+      width: 100%;
+      font-size: 16px;
+      padding: 13px;
+      border: 2px solid var(--input-border);
+      border-radius: 12px;
+      background: white;
+      color: #333;
+      outline: none;
+    }
+
+    input:focus, textarea:focus { border-color: var(--primary); }
+
+    /* ===== Farbwahl & Live-Timer rechts oben ===== */
+    #themePicker {
+      position: fixed;
+      top: calc(env(safe-area-inset-top) + 10px);
+      right: 14px;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    #themeToggle {
+      width: 44px;
+      height: 44px;
+      min-height: 44px;
+      padding: 0;
+      border-radius: 50%;
+      font-size: 20px;
+      line-height: 1;
+      box-shadow: 0 3px 10px rgba(var(--shadow), 0.35);
+    }
+
+    #themePanel {
+      display: none;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      padding: 14px;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.18);
+    }
+
+    #themePanel.open { display: grid; }
+
+    .swatch {
+      width: 46px;
+      height: 46px;
+      min-height: 46px;
+      padding: 0;
+      border-radius: 50%;
+      border: 3px solid white;
+      box-shadow: 0 0 0 2px #ddd;
+    }
+
+    .swatch.active { box-shadow: 0 0 0 3px #333; }
+
+    .swatch[data-theme="blau"] { background: #1c7ed6; }
+    .swatch[data-theme="pink"] { background: #d6336c; }
+    .swatch[data-theme="gelb"] { background: #f2b01e; }
+    .swatch[data-theme="rot"] { background: #e03131; }
+    .swatch[data-theme="gruen"] { background: #2f9e44; }
+    .swatch[data-theme="lila"] { background: #7048e8; }
+
+    #liveTimer {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(6px);
+      border: 2px solid var(--soft-border);
+      border-radius: 14px;
+      padding: 6px 11px;
+      box-shadow: 0 3px 12px rgba(var(--shadow), 0.18);
+      text-align: right;
+      font-size: 12px;
+      line-height: 1.35;
+      color: #444;
+      max-width: 240px;
+    }
+
+    #liveTimer .timer-label {
+      display: block;
+      font-weight: 700;
+      color: var(--primary);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 2px;
+    }
+
+    #liveTimer .timer-value {
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      color: #222;
+    }
+
+    /* ===== Herz-Regen Animation ===== */
+    .heart-rain {
+      position: fixed;
+      top: -10vh;
+      z-index: 9999;
+      user-select: none;
+      pointer-events: none;
+      animation: fall linear forwards;
+    }
+
+    @keyframes fall {
+      0% { transform: translateY(0) rotate(0deg) scale(0.8); opacity: 1; }
+      85% { opacity: 1; }
+      100% { transform: translateY(115vh) rotate(360deg) scale(1.2); opacity: 0; }
+    }
+
+    /* ===== Boxen Design (100 Gründe & Klicker) ===== */
+    .reasons-section {
+      margin-top: 28px;
+      padding: 18px 14px;
+      background: var(--soft);
+      border: 2px solid var(--soft-border);
+      border-radius: 18px;
+    }
+
+    .reasons-section h2 {
+      color: var(--primary);
+      font-size: 19px;
+      margin: 0 0 10px;
+    }
+
+    .content-box {
+      background: white;
+      border-radius: 14px;
+      padding: 14px 12px;
+      margin: 12px 0;
+      min-height: 74px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--soft-border);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+
+    #reasonNumber {
+      font-size: 12px;
+      font-weight: bold;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    #reasonText {
+      font-size: 16px;
+      color: #333;
+      margin: 0;
+      line-height: 1.45;
+    }
+    
+    #clickCountDisplay {
+      font-size: 34px;
+      font-weight: 900;
+      color: var(--primary);
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+
+    .action-btn {
+      width: 100%;
+      font-weight: bold;
+      font-size: 16px;
+      padding: 14px 16px;
+      box-shadow: 0 4px 12px rgba(var(--shadow), 0.3);
+      transition: transform 0.1s;
+    }
+
+    .action-btn:active { transform: scale(0.96); }
+
+    /* ===== Passwortseite ===== */
+    #login {
+      max-width: 400px;
+      margin: 10px auto 0;
+      padding: 30px 20px;
+      background: white;
+      border-radius: 22px;
+      box-shadow: 0 4px 20px rgba(var(--shadow), 0.15);
+    }
+
+    #login h1 { font-size: 24px; }
+    #password { margin: 6px 0 16px; font-size: 20px; text-align: center; }
+    #error { color: var(--primary); font-size: 14px; min-height: 20px; margin: 14px 0 0; }
+
+    /* ===== Timeline ===== */
+    .timeline-title { margin-top: 30px; }
+    .timeline-intro { color: #777; font-size: 15px; }
+
+    .memory-list {
+      display: grid;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .memory-card {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      padding: 14px;
+      background: var(--soft);
+      color: #333;
+      border: 2px solid var(--soft-border);
+      border-radius: 16px;
+    }
+
+    .memory-card:active { background: var(--soft-hover); }
+
+    .memory-icon { font-size: 34px; flex-shrink: 0; line-height: 1; }
+    .memory-info { flex: 1; min-width: 0; }
+    .memory-date { display: block; color: var(--primary); font-size: 17px; font-weight: bold; margin-bottom: 3px; }
+    .memory-description { display: block; font-size: 14px; color: #666; line-height: 1.4; overflow-wrap: anywhere; }
+    .arrow { color: var(--primary); font-size: 24px; }
+    .heart { color: var(--primary); font-size: 20px; margin-top: 18px; overflow-wrap: anywhere; }
+
+    /* Knöpfe unten rechts */
+    #fabs {
+      position: fixed;
+      right: 18px;
+      bottom: calc(env(safe-area-inset-bottom) + 18px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      z-index: 50;
+    }
+
+    .fab {
+      width: 62px;
+      height: 62px;
+      padding: 0;
+      border-radius: 50%;
+      font-size: 36px;
+      line-height: 1;
+      box-shadow: 0 4px 14px rgba(var(--shadow), 0.45);
+    }
+    .fab.small { width: 52px; height: 52px; min-height: 52px; font-size: 24px; }
+
+    /* ===== Erinnerungsseite ===== */
+    .back-button {
+      background: var(--btn-soft);
+      color: var(--primary-dark);
+      margin-bottom: 16px;
+      font-size: 16px;
+    }
+    .big-emoji { font-size: 56px; line-height: 1.2; margin-bottom: 6px; }
+
+    .memory-content {
+      background: var(--soft);
+      border: 1px solid var(--soft-border);
+      border-radius: 16px;
+      padding: 18px 16px;
+      margin: 14px 0 0;
+      text-align: left;
+    }
+    .memory-content p { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 17px; margin: 0; }
+    .memory-content p.empty { color: #999; font-style: italic; }
+    .edit-button { margin-top: 20px; width: 100%; }
+
+    /* ===== Editor ===== */
+    .field-label { text-align: left; font-weight: 600; color: var(--primary); margin: 20px 0 8px; font-size: 15px; }
+    #emojiGrid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 10px; }
+    .emoji-option { min-height: 48px; padding: 0; font-size: 26px; background: var(--soft); border: 2px solid var(--soft-border); border-radius: 12px; }
+    .emoji-option.selected { border-color: var(--primary); background: var(--soft-hover); }
+    input[type="date"] { min-height: 50px; text-align: center; }
+    textarea { min-height: 190px; resize: vertical; line-height: 1.5; }
+    .save-button { width: 100%; margin-top: 24px; }
+    .encrypt-button { width: 100%; margin-top: 12px; background: var(--btn-soft); color: var(--primary-dark); font-size: 15px; }
+    .danger { width: 100%; margin-top: 12px; background: #fff; color: #c92a2a; border: 2px solid #ffc9c9; }
+
+    /* ===== Modal & Toast ===== */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal.open { display: flex; }
+    .modal-box {
+      background: white;
+      border-radius: 20px;
+      padding: 22px 18px;
+      width: 100%;
+      max-width: 380px;
+      max-height: 90vh;
+      overflow-y: auto;
+      text-align: center;
+    }
+    .modal-box h2 { margin: 0 0 12px; color: var(--primary); font-size: 20px; }
+    .modal-box .hint { font-size: 13px; color: #777; line-height: 1.5; margin: 8px 0 12px; text-align: left; }
+    #pinInput { text-align: center; font-size: 22px; letter-spacing: 6px; }
+    #pinError { color: #c92a2a; font-size: 14px; min-height: 18px; margin: 8px 0 0; }
+    .modal-buttons { display: flex; gap: 10px; margin-top: 14px; }
+    .modal-buttons button { flex: 1; padding: 12px 8px; }
+    .modal-buttons .secondary { background: var(--btn-soft); color: var(--primary-dark); }
+    #tokenBlock { display: none; text-align: left; margin-top: 14px; }
+    #tokenBlock.show { display: block; }
+
+    #toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(env(safe-area-inset-bottom) + 96px);
+      transform: translateX(-50%);
+      background: #333;
+      color: white;
+      padding: 12px 18px;
+      border-radius: 14px;
+      font-size: 14px;
+      max-width: 90%;
+      text-align: center;
+      z-index: 300;
+      display: none;
+      line-height: 1.4;
+    }
+
+    /* ===== Galerie & Viewer ===== */
+    .gallery { column-gap: 6px; margin-top: 6px; }
+    .gallery.photos { column-count: 3; }
+    .gallery.videos { column-count: 2; }
+    .tile { position: relative; display: block; break-inside: avoid; margin-bottom: 6px; border-radius: 10px; overflow: hidden; background: var(--soft); cursor: pointer; }
+    .tile img, .tile video { display: block; width: 100%; height: auto; margin: 0; border-radius: 0; box-shadow: none; }
+    .tile .play { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 38px; color: white; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7); pointer-events: none; }
+    .empty-note { color: #888; font-size: 15px; margin: 24px 0 8px; }
+    .hidden-input { position: fixed; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+
+    #viewer { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.95); z-index: 400; flex-direction: column; align-items: center; justify-content: center; }
+    #viewer.open { display: flex; }
+    #viewerBody { flex: 1; width: 100%; min-height: 0; display: flex; align-items: center; justify-content: center; padding: calc(env(safe-area-inset-top) + 62px) 6px 6px; }
+    #viewerBody img, #viewerBody video { max-width: 100%; max-height: 100%; margin: 0; border-radius: 0; box-shadow: none; object-fit: contain; }
+    #viewerClose { position: absolute; top: calc(env(safe-area-inset-top) + 10px); right: 12px; width: 46px; height: 46px; min-height: 46px; padding: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.22); font-size: 22px; z-index: 2; }
+    .viewer-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 42px; height: 64px; min-height: 64px; padding: 0; border-radius: 12px; background: rgba(255, 255, 255, 0.18); font-size: 32px; z-index: 2; }
+    #viewerPrev { left: 4px; }
+    #viewerNext { right: 4px; }
+    .viewer-nav[disabled] { opacity: 0.25; }
+    #viewerControls { display: none; gap: 12px; padding: 10px 12px calc(env(safe-area-inset-bottom) + 14px); }
+    #viewerControls.show { display: flex; }
+    #viewerControls button { background: rgba(255, 255, 255, 0.22); padding: 10px 20px; }
+
+    /* ===== Notizblock Modal ===== */
+    .modal.top { align-items: flex-start; padding-top: calc(env(safe-area-inset-top) + 16px); }
+    .note-box { background: white; border-radius: 22px; width: 100%; max-width: 420px; padding: 14px 14px 16px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25); }
+    .note-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .note-header h2 { margin: 0; font-size: 19px; color: var(--primary); }
+    .note-icon-btn { width: 46px; min-height: 46px; height: 46px; padding: 0; border-radius: 50%; font-size: 22px; line-height: 1; }
+    #noteDiscard { background: var(--btn-soft); color: var(--primary-dark); }
+    #noteText { display: block; height: min(40dvh, 340px); min-height: 160px; resize: none; line-height: 1.55; background: var(--soft); border-color: var(--soft-border); overflow-y: auto; }
+    #noteText:focus { border-color: var(--primary); }
+    #noteUnlock { width: 100%; margin-top: 12px; background: var(--btn-soft); color: var(--primary-dark); }
+    .note-hint { margin: 10px 2px 0; font-size: 12px; line-height: 1.4; color: #999; text-align: left; }
+  </style>
+</head>
+<body>
+
+  <!-- Passwortabfrage -->
+  <div id="login" class="page active">
+    <h1>Für Deepika ❤️</h1>
+    <p>Ich habe etwas für dich vorbereitet. 🥹💕</p>
+    <p>Aber zuerst musst du unser kleines Geheimnis kennen. 🔐</p>
+    <div id="loginForm">
+      <input type="password" id="password" placeholder="Unsere geheime Zahl ❤️" inputmode="numeric" autocomplete="off">
+      <button type="button" id="unlockBtn">Öffnen ❤️</button>
+    </div>
+    <p id="error" aria-live="polite"></p>
+  </div>
+
+  <!-- Geschützter Inhalt (erst nach Passworteingabe im DOM) -->
+  <template id="protectedTemplate">
+    <!-- Farbwahl + Live-Timer -->
+    <div id="themePicker">
+      <button id="themeToggle" type="button" aria-label="Farben ändern">🎨</button>
+      <div id="themePanel" role="group" aria-label="Farbe wählen">
+        <button type="button" class="swatch" data-theme="blau" aria-label="Blau"></button>
+        <button type="button" class="swatch" data-theme="pink" aria-label="Pink"></button>
+        <button type="button" class="swatch" data-theme="gelb" aria-label="Gelb"></button>
+        <button type="button" class="swatch" data-theme="rot" aria-label="Rot"></button>
+        <button type="button" class="swatch" data-theme="gruen" aria-label="Grün"></button>
+        <button type="button" class="swatch" data-theme="lila" aria-label="Lila"></button>
+      </div>
+      <div id="liveTimer" aria-live="polite">
+        <span class="timer-label">Zusammen seit 💕</span>
+        <span id="timerValue" class="timer-value">Lädt …</span>
+      </div>
+    </div>
+
+    <!-- Hauptseite -->
+    <div id="website" class="page">
+      <div class="container">
+        <h1>Deepika, ich liebe dich über alles! ❤️</h1>
+        <p>
+          Wir sind zwar schon seit dem <span class="date">6. September 2026</span> zusammen,
+          aber mir kommt es so vor, als würde unsere Geschichte gerade erst richtig beginnen. 
+          Wir haben noch eine ewig lange, wunderschöne Reise vor uns, auf die ich mich jeden einzelnen Tag freue.
+        </p>
+        <p>
+          Mit dir fühlt sich selbst der gewöhnlichste Tag besonders an. Du bringst mich zum Lachen, 
+          machst mich glücklich und schaffst es immer wieder, dass ich mich aufs Neue in dich verliebe.
+          Ich kann es kaum erwarten, noch so viele Erinnerungen mit dir zu sammeln, mit dir zu lachen, 
+          Blödsinn zu machen und einfach gemeinsam durchs Leben zu gehen. Ich liebe dich, Deepika,
+          mehr als Worte beschreiben können. ❤️
+        </p>
+        <p>
+          Und jetzt hör auf, so süß zu sein ... du perverse Sau. :P ❤️
+          <small class="small-text">(btw du hast wunderschöne braune Augen 👀)</small>
+        </p>
+        <img class="photo" src="deepikaprabh.jpg" alt="Foto von uns">
+
+        <!-- Klicker: So oft habe ich an dich gedacht -->
+        <div class="reasons-section">
+          <h2>Ich denke an dich... 💭❤️</h2>
+          <div class="content-box">
+            <div id="clickCountDisplay">0</div>
+            <p style="margin: 0; font-size: 14px; color: #666; font-weight: bold;">Mal</p>
+          </div>
+          <button id="clickerButton" class="action-btn" type="button">Klick mich! ❤️</button>
+        </div>
+
+        <!-- 100 Gründe warum ich dich liebe -->
+        <div class="reasons-section">
+          <h2>100 Gründe, wieso ich dich liebe Deepika ❤️</h2>
+          <div class="content-box">
+            <span id="reasonNumber">Grund #1 von 100</span>
+            <p id="reasonText">Drück unten auf den Knopf, mein Schatz! 😘</p>
+          </div>
+          <button id="reasonButton" class="action-btn" type="button">drück mich als wäre es mein arsch</button>
+        </div>
+
+        <h1 class="timeline-title">Unsere Geschichte ❤️</h1>
+        <p class="timeline-intro">Unsere besonderen Momente, das Neueste steht oben. Tipp auf einen Moment, mein Schatz. 🥹💕</p>
+        <div id="memoryList" class="memory-list"></div>
+        <p class="heart">Für immer wir. ❤️</p>
+      </div>
+
+      <div id="fabs">
+        <button id="noteButton" class="fab small" type="button" aria-label="Notizen">📝</button>
+        <button id="videoButton" class="fab small" type="button" aria-label="Videos">🎬</button>
+        <button id="photoButton" class="fab small" type="button" aria-label="Fotos">🖼️</button>
+        <button id="addButton" class="fab" type="button" aria-label="Neue Erinnerung hinzufügen">+</button>
+      </div>
+    </div>
+
+    <!-- Einzelne Erinnerung -->
+    <div id="memoryPage" class="page">
+      <div class="container">
+        <button class="back-button" id="memoryBack" type="button">← Zurück zu unserer Geschichte</button>
+        <div id="memoryEmoji" class="big-emoji">❤️</div>
+        <h1 id="memoryTitle"></h1>
+        <p id="memoryDate" class="date"></p>
+        <div class="memory-content"><p id="memoryText"></p></div>
+        <p id="memoryFooter" class="heart"></p>
+        <button id="editButton" class="edit-button" type="button">✏️ Bearbeiten</button>
+      </div>
+    </div>
+
+    <!-- Neue Erinnerung / Bearbeiten -->
+    <div id="editorPage" class="page">
+      <div class="container">
+        <button class="back-button" id="editorBack" type="button">← Abbrechen</button>
+        <h1 id="editorHeading">Neue Erinnerung ❤️</h1>
+        <div class="field-label">1. Emoji aussuchen</div>
+        <div id="emojiPreview" class="big-emoji">❤️</div>
+        <div id="emojiGrid"></div>
+        <input id="emojiCustom" type="text" placeholder="oder eigenes Emoji eintippen" autocomplete="off">
+        <div class="field-label">2. Datum</div>
+        <input id="dateInput" type="date">
+        <div class="field-label">3. Kurze Beschreibung</div>
+        <input id="descInput" type="text" maxlength="80" placeholder="z. B. Unser erster Kuss" autocomplete="off">
+        <div class="field-label">4. Dein Text</div>
+        <textarea id="textInput" placeholder="Hier schreibst du deinen Text hinein …"></textarea>
+        <div class="field-label">5. Schlusszeile (kannst du ändern)</div>
+        <input id="footerInput" type="text" maxlength="80" autocomplete="off">
+        <button id="saveButton" class="save-button" type="button">💾 Speichern</button>
+        <button id="deleteButton" class="danger" type="button">🗑️ Erinnerung löschen</button>
+        <button id="encryptRepoButton" class="encrypt-button" type="button">🔒 Quellcode auf GitHub verschlüsseln</button>
+      </div>
+    </div>
+
+    <!-- Fotos -->
+    <div id="photoPage" class="page">
+      <div class="container">
+        <button class="back-button" id="photoBack" type="button">← Zurück zu unserer Geschichte</button>
+        <h1>Unsere Fotos 📸</h1>
+        <div id="photoGrid" class="gallery photos"></div>
+        <p id="photoEmpty" class="empty-note">Noch keine Fotos. Lade unten euer erstes hoch. 💕</p>
+        <button id="photoUpload" class="save-button" type="button">📤 Selber hochladen</button>
+      </div>
+    </div>
+
+    <!-- Videos -->
+    <div id="videoPage" class="page">
+      <div class="container">
+        <button class="back-button" id="videoBack" type="button">← Zurück zu unserer Geschichte</button>
+        <h1>Unsere Videos 🎬</h1>
+        <div id="videoGrid" class="gallery videos"></div>
+        <p id="videoEmpty" class="empty-note">Noch keine Videos. Lade unten euer erstes hoch. 💕</p>
+        <button id="videoUpload" class="save-button" type="button">📤 Selber hochladen</button>
+      </div>
+    </div>
+
+    <input id="fileInput" class="hidden-input" type="file" multiple>
+
+    <!-- Großansicht für Fotos und Videos -->
+    <div id="viewer">
+      <button id="viewerClose" type="button" aria-label="Schließen">✕</button>
+      <button id="viewerPrev" class="viewer-nav" type="button" aria-label="Zurück">‹</button>
+      <div id="viewerBody"></div>
+      <button id="viewerNext" class="viewer-nav" type="button" aria-label="Weiter">›</button>
+      <div id="viewerControls">
+        <button id="skipBack" type="button">⏪ 10 s</button>
+        <button id="skipFwd" type="button">10 s ⏩</button>
+      </div>
+    </div>
+
+    <!-- Notizblock Modal -->
+    <div id="noteModal" class="modal top" role="dialog" aria-modal="true">
+      <div class="note-box">
+        <div class="note-header">
+          <button id="noteDiscard" class="note-icon-btn" type="button" aria-label="Verwerfen">✕</button>
+          <h2 id="noteTitle">📝 Notizen</h2>
+          <button id="noteSave" class="note-icon-btn" type="button" aria-label="Speichern">✓</button>
+        </div>
+        <textarea id="noteText" placeholder="Schreib hier deine Notizen …" spellcheck="true"></textarea>
+        <button id="noteUnlock" type="button">✏️ Bearbeiten (PIN)</button>
+        <p id="noteHint" class="note-hint"></p>
+      </div>
+    </div>
+
+    <!-- PIN-Fenster Modal -->
+    <div id="pinModal" class="modal">
+      <div class="modal-box">
+        <h2>🔐 PIN eingeben</h2>
+        <input id="pinInput" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="••">
+        <div id="tokenBlock">
+          <div class="hint">
+            Einmalig: GitHub-Token, damit die Erinnerung automatisch auf der
+            Website für alle gespeichert wird. Der Token bleibt nur auf diesem
+            Handy. Ohne Token wird nur auf diesem Handy gespeichert.
+          </div>
+          <input id="tokenInput" type="password" autocomplete="off" placeholder="github_pat_…">
+        </div>
+        <p id="pinError" aria-live="polite"></p>
+        <div class="modal-buttons">
+          <button id="pinCancel" class="secondary" type="button">Abbrechen</button>
+          <button id="pinOk" type="button">OK</button>
+        </div>
+      </div>
+    </div>
+    
+    <div id="toast" role="status"></div>
+  </template>
+
+  <!-- Platzhalter für AES-256 verschlüsselten HTML-Inhalt -->
+  <script id="encryptedPayload" type="text/plain"></script>
+
+  <script>
+    // ===== START DER ANWENDUNG =====
+    (function () {
+      "use strict";
+
+      const PW_HASH = 365431000;
+      const PIN_HASH = 5861746;
+      
+      const LOVE_REASONS = [
+        "Weil du die wunderschönsten braunen Augen der Welt hast. 👀❤️",
+        "Weil dein Lächeln selbst meinen schlechtesten Tag sofort rettet.",
+        "Weil ich bei dir zu 100 % ich selbst sein kann.",
+        "Weil sich jede Sekunde mit dir wie ein kleines Abenteuer anfühlt.",
+        "Weil du mich zum Lachen bringst wie kein anderer Mensch.",
+        "Weil du so unglaublich süß bist, wenn du verlegen wirst. 🥹",
+        "Weil deine Umarmungen sich wie Nachhausekommen anfühlen.",
+        "Weil ich mit dir den größten Blödsinn machen kann.",
+        "Weil du mir immer zuhörst, egal worum es geht.",
+        "Weil deine Stimme meine absolute Lieblingsmelodie ist.",
+        "Weil du mein Ruhepol bist, wenn alles um mich herum stressig wird.",
+        "Weil ich mich jeden Tag aufs Neue in dich verliebe.",
+        "Weil du so ein riesengroßes, warmes Herz hast.",
+        "Weil selbst Schweigen mit dir niemals unangenehm ist.",
+        "Weil du mich verstehst, oft sogar ganz ohne Worte.",
+        "Weil du mich zu einem besseren Menschen machst.",
+        "Weil jede Nachricht von dir mein Herz schneller schlagen lässt. 📱💕",
+        "Weil du so wunderbar verrückt bist – genau wie ich.",
+        "Weil deine Küsse einfach süchtig machen. 💋",
+        "Weil ich deine Art liebe, wie du mich anschaust.",
+        "Weil mit dir selbst der langweiligste Alltag besonders wird.",
+        "Weil du meine beste Freundin und meine große Liebe zugleich bist.",
+        "Weil du so gut riechst, dass ich am liebsten nie wieder loslassen würde.",
+        "Weil ich es liebe, deine Hand zu halten.",
+        "Weil du meine kleinen Macken nicht nur akzeptierst, sondern liebst.",
+        "Weil der 06.09.2026 um 16:32 Uhr mein Leben für immer schöner gemacht hat.",
+        "Weil du so wunderschön aussiehst, selbst wenn du gerade erst aufgewacht bist.",
+        "Weil du genau weißt, wie du mich aufmuntern kannst.",
+        "Weil ich mir meine Zukunft nur noch mit dir vorstellen kann.",
+        "Weil du mein erster Gedanke am Morgen bist.",
+        "Weil du mein letzter Gedanke vor dem Einschlafen bist.",
+        "Weil du so süß schaust, wenn du dich über eine Kleinigkeit freust.",
+        "Weil es mir wehtut, wenn wir uns verabschieden müssen.",
+        "Weil du so ehrlich und aufrichtig zu mir bist.",
+        "Weil du mir das Gefühl gibst, der wichtigste Mensch der Welt zu sein.",
+        "Weil wir zusammen über die dümmsten Witze lachen können.",
+        "Weil du einfach unfassbar heiß bist. 🔥",
+        "Weil ich jede einzelne Erinnerung mit dir im Herzen trage.",
+        "Weil du meine Welt so viel bunter machst.",
+        "Weil ich es liebe, wenn du deinen Kopf an meine Schulter lehnst.",
+        "Weil du mich manchmal mit nur einem Blick komplett aus dem Konzept bringst.",
+        "Weil du so fürsorglich bist.",
+        "Weil ich mit dir über Gott und die Welt reden kann.",
+        "Weil du meinen Humor teilst.",
+        "Weil du mich immer wieder überraschst.",
+        "Weil du mir Geborgenheit schenkst.",
+        "Weil deine Nähe das Schönste auf der Welt ist.",
+        "Weil ich dich schon vermisse, sobald du zur Tür rausgehst.",
+        "Weil du mich so nimmst, wie ich bin.",
+        "Weil kein Liebeslied der Welt beschreiben kann, was ich für dich fühle.",
+        "Weil ich es liebe, dich glücklich zu sehen.",
+        "Weil dein Lachen einfach ansteckend ist.",
+        "Weil du so wundervoll zärtlich bist.",
+        "Weil du mein absoluter Lieblingsmensch bist.",
+        "Weil jede Berührung von dir bei mir Gänsehaut auslöst.",
+        "Weil wir zusammen ein unschlagbares Team sind.",
+        "Weil du immer an mich glaubst.",
+        "Weil ich bei dir einfach alles um mich herum vergesse.",
+        "Weil du mein Herz zum Rasen bringst, wie am allerersten Tag.",
+        "Weil du so süß bist, wenn du müde wirst.",
+        "Weil ich es liebe, mit dir zu kuscheln.",
+        "Weil du immer für mich da bist, wenn ich dich brauche.",
+        "Weil du jeden Ort zu einem schönen Ort machst, sobald du da bist.",
+        "Weil du so einzigartig bist.",
+        "Weil ich stolz darauf bin, dein Freund zu sein.",
+        "Weil du meine Träume und Ziele unterstützt.",
+        "Weil du manchmal genauso ein kleiner Dickkopf bist wie ich. 😜",
+        "Weil du mein größtes Glück bist.",
+        "Weil ich dir blind vertrauen kann.",
+        "Weil du weißt, was ich denke, bevor ich es überhaupt ausspreche.",
+        "Weil jede Stunde mit dir wie im Flug vergeht.",
+        "Weil du so eine schöne Ausstrahlung hast.",
+        "Weil du mein Leben komplett auf den Kopf gestellt hast – im besten Sinne.",
+        "Weil ich es liebe, wie du meinen Namen sagst.",
+        "Weil du mir Kraft gibst.",
+        "Weil du selbst an grauen Regentagen mein Sonnenschein bist.",
+        "Weil ich mich auf jedes einzelne Treffen mit dir freue wie ein kleines Kind.",
+        "Weil du mir zeigst, was echte Liebe bedeutet.",
+        "Weil du mein Zuhause bist – egal wo wir gerade sind.",
+        "Weil ich deine Lippen liebe.",
+        "Weil du mich manchmal einfach sprachlos machst.",
+        "Weil du so aufmerksam bist und dir kleine Details merkst.",
+        "Weil ich mit dir alt werden möchte.",
+        "Weil du meine bessere Hälfte bist.",
+        "Weil kein Tag vergeht, an dem ich nicht dankbar für dich bin.",
+        "Weil du so süß bist, wenn du versuchst, ernst zu bleiben und trotzdem lächeln musst.",
+        "Weil wir uns auf Snapchat gefunden haben und daraus das Beste meines Lebens wurde. 👻❤️",
+        "Weil unser erstes Treffen am 21. Juli unvergesslich bleibt.",
+        "Weil du mein Herz gestohlen hast – und es gerne für immer behalten darfst.",
+        "Weil du mich mit deiner Art jeden Tag verzauberst.",
+        "Weil ich es liebe, dich einfach nur anzusehen.",
+        "Weil du meine Nummer 1 bist – heute, morgen und für immer.",
+        "Weil du selbst meine schlechte Laune in Sekunden wegzauberst.",
+        "Weil sich mit dir alles richtig anfühlt.",
+        "Weil du meine kleine perverse Sau bist. :P ❤️",
+        "Weil ich noch tausend weitere Abenteuer mit dir erleben will.",
+        "Weil du einfach perfekt für mich bist.",
+        "Weil meine Liebe zu dir jeden einzelnen Tag noch größer wird.",
+        "Weil du Deepika bist – und ich dich mehr liebe, als Worte jemals sagen könnten! ❤️"
+      ];
+
+      const SEED = [
+        { "id": "relationship", "emoji": "❤️", "date": "2026-09-06", "desc": "Wir sind zusammengekommen", "text": "", "footer": "Diese Erinnerung gehört für immer uns. ❤️" },
+        { "id": "snapchat", "emoji": "👻", "date": "2026-07-10", "desc": "Wir haben uns auf Snapchat geaddet", "text": "", "footer": "Diese Erinnerung gehört für immer uns. ❤️" },
+        { "id": "firstDate", "emoji": "🥹", "date": "2026-07-21", "desc": "Unser allererstes Treffen", "text": "", "footer": "Diese Erinnerung gehört für immer uns. ❤️" },
+        { "id": "homeDate", "emoji": "🏡", "date": "2026-10-26", "desc": "Unser erstes Treffen bei mir zu Hause", "text": "", "footer": "Diese Erinnerung gehört für immer uns. ❤️" }
+      ];
+
+      function hashSecret(str) {
+        let h = 5381;
+        for (let i = 0; i < str.length; i++) {
+          h = (h * 33 + str.charCodeAt(i)) % 1000000007;
+        }
+        return h;
+      }
+
+      async function deriveAesKey(password, salt) {
+        const enc = new TextEncoder();
+        const keyMaterial = await crypto.subtle.importKey("raw", enc.encode(password), { name: "PBKDF2" }, false, ["deriveKey"]);
+        return crypto.subtle.deriveKey(
+          { name: "PBKDF2", salt: salt, iterations: 100000, hash: "SHA-256" },
+          keyMaterial, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]
+        );
+      }
+
+      async function decryptText(base64Cipher, password) {
+        const binary = atob(base64Cipher.trim());
+        const combined = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+          combined[i] = binary.charCodeAt(i);
+        }
+        const salt = combined.slice(0, 16);
+        const iv = combined.slice(16, 28);
+        const data = combined.slice(28);
+        const key = await deriveAesKey(password, salt);
+        const decrypted = await crypto.subtle.decrypt({ name: "AES-GCM", iv: iv }, key, data);
+        return new TextDecoder().decode(decrypted);
+      }
+
+      const $ = (id) => document.getElementById(id);
+
+      function storageGet(key) {
+        try { return localStorage.getItem(key); } catch (e) { return null; }
+      }
+
+      function storageSet(key, value) {
+        try { localStorage.setItem(key, value); } catch (e) {}
+      }
+
+      // Farbthema beim Laden anwenden
+      const THEMES = ["blau", "pink", "gelb", "rot", "gruen", "lila"];
+      const savedTheme = storageGet("deepika-theme") || "blau";
+      document.documentElement.setAttribute("data-theme", THEMES.includes(savedTheme) ? savedTheme : "blau");
+
+      let isUnlocked = false;
+
+      // ===== Login-Prüfung =====
+      async function attemptUnlock() {
+        if (isUnlocked) return;
+        const pwInput = $("password");
+        const val = (pwInput.value || "").trim();
+
+        if (hashSecret(val) !== PW_HASH) {
+          $("error").textContent = "Falsche Zahl 😜 Versuch es noch einmal! ❤️";
+          pwInput.value = "";
+          pwInput.focus();
+          return;
+        }
+
+        try {
+          const payloadEl = $("encryptedPayload");
+          const cipher = payloadEl ? payloadEl.textContent.trim() : "";
+          const tplEl = $("protectedTemplate");
+          
+          let rawTemplateHTML = "";
+          if (cipher) {
+            rawTemplateHTML = await decryptText(cipher, val);
+          } else if (tplEl) {
+            rawTemplateHTML = tplEl.innerHTML;
+          } else {
+            throw new Error("Kein Inhalt gefunden");
+          }
+
+          const wrapper = document.createElement("div");
+          wrapper.innerHTML = rawTemplateHTML;
+          while (wrapper.firstChild) {
+            document.body.appendChild(wrapper.firstChild);
+          }
+
+          if (tplEl) tplEl.remove();
+          if ($("login")) $("login").remove();
+
+          isUnlocked = true;
+          document.title = "Für Deepika ❤️";
+          window.scrollTo(0, 0);
+
+          initApp();
+        } catch (err) {
+          $("error").textContent = "Entschlüsselung fehlgeschlagen. Bitte Seite neu laden.";
+        }
+      }
+
+      $("unlockBtn").addEventListener("click", attemptUnlock);
+      $("password").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") attemptUnlock();
+      });
+
+      // ===== Hauptanwendung =====
+      function initApp() {
+        // Seite sichtbar schalten
+        show("website");
+        
+        const GITHUB_OWNER = "WastedKaiser";
+        const GITHUB_REPO = "Deepika";
+        const DATA_FILE = "memories.json";
+        const DEFAULT_FOOTER = "Diese Erinnerung gehört für immer uns. ❤️";
+
+        const MONTHS = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
+        const EMOJIS = ["❤️", "💕", "😍", "🥹", "😘", "💍", "🌹", "🎁", "🎂", "🏡", "✈️", "🍕", "🎬", "🌅", "🌙", "⭐", "👻", "📱", "☕", "🎶", "🌴", "🤗", "🔥", "💋"];
+
+        function show(pageId) {
+          if (!isUnlocked) return;
+          document.querySelectorAll(".page").forEach((p) => p.classList.remove("active"));
+          $(pageId).classList.add("active");
+          window.scrollTo(0, 0);
+        }
+
+        function formatDate(iso) {
+          const parts = (iso || "").split("-");
+          if (parts.length !== 3) return "";
+          return parseInt(parts[2], 10) + ". " + MONTHS[parseInt(parts[1], 10) - 1] + " " + parts[0];
+        }
+
+        function firstSymbol(text) {
+          const value = (text || "").trim();
+          if (!value) return "";
+          if (window.Intl && Intl.Segmenter) {
+            const seg = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+            for (const part of seg.segment(value)) return part.segment;
+          }
+          return Array.from(value)[0];
+        }
+
+        let toastTimer;
+        function toast(message, ms) {
+          const el = $("toast");
+          el.textContent = message;
+          el.style.display = "block";
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => { el.style.display = "none"; }, ms || 5000);
+        }
+
+        // ===== Live-Timer =====
+        const START_DATE = new Date(2026, 8, 6, 16, 32, 0);
+
+        function updateLiveTimer() {
+          const now = new Date();
+          let years = now.getFullYear() - START_DATE.getFullYear();
+          let months = now.getMonth() - START_DATE.getMonth();
+          let days = now.getDate() - START_DATE.getDate();
+          let hours = now.getHours() - START_DATE.getHours();
+          let minutes = now.getMinutes() - START_DATE.getMinutes();
+          let seconds = now.getSeconds() - START_DATE.getSeconds();
+
+          if (seconds < 0) { seconds += 60; minutes--; }
+          if (minutes < 0) { minutes += 60; hours--; }
+          if (hours < 0) { hours += 24; days--; }
+          if (days < 0) {
+            const prevMonth = new Date(now.getFullYear(), now.getMonth(), 0);
+            days += prevMonth.getDate();
+            months--;
+          }
+          if (months < 0) { months += 12; years--; }
+
+          if (years < 0) {
+            $("timerValue").textContent = "0 Monate, 0 Tage, 00:00:00";
+            return;
+          }
+
+          const parts = [];
+          if (years > 0) parts.push(years + (years === 1 ? " Jahr" : " Jahre"));
+          parts.push(months + (months === 1 ? " Monat" : " Monate"));
+          parts.push(days + (days === 1 ? " Tag" : " Tage"));
+
+          const timeStr = hours + " Std " + minutes + " Min " + seconds + " Sek";
+          $("timerValue").innerHTML = parts.join(", ") + "<br>" + timeStr;
+        }
+
+        updateLiveTimer();
+        setInterval(updateLiveTimer, 1000);
+
+        // ===== Herz-Regen =====
+        function startHeartRain() {
+          const heartSymbols = ["❤️", "💕", "💖", "💘", "💗", "💓"];
+          const duration = 3000;
+          const intervalTime = 80;
+
+          const rainInterval = setInterval(() => {
+            const heart = document.createElement("div");
+            heart.className = "heart-rain";
+            heart.textContent = heartSymbols[Math.floor(Math.random() * heartSymbols.length)];
+            heart.style.left = Math.random() * 95 + "vw";
+            heart.style.fontSize = (Math.random() * 18 + 18) + "px";
+            const fallDuration = (Math.random() * 1.5 + 1.8).toFixed(2);
+            heart.style.animationDuration = fallDuration + "s";
+            document.body.appendChild(heart);
+            setTimeout(() => heart.remove(), parseFloat(fallDuration) * 1000);
+          }, intervalTime);
+
+          setTimeout(() => clearInterval(rainInterval), duration);
+        }
+
+        // ===== Klick-Zähler =====
+        const CLICK_KEY = "deepika-clicks";
+        let clickCount = parseInt(storageGet(CLICK_KEY)) || 0;
+        $("clickCountDisplay").textContent = clickCount;
+
+        $("clickerButton").addEventListener("click", (e) => {
+          clickCount++;
+          storageSet(CLICK_KEY, clickCount);
+          $("clickCountDisplay").textContent = clickCount;
+
+          // Kleine Herz-Animation beim Klicken
+          const heart = document.createElement("div");
+          heart.textContent = "❤️";
+          heart.style.position = "fixed";
+          heart.style.left = (e.clientX - 10) + "px";
+          heart.style.top = (e.clientY - 20) + "px";
+          heart.style.fontSize = "28px";
+          heart.style.pointerEvents = "none";
+          heart.style.transition = "all 0.8s ease-out";
+          heart.style.zIndex = "9999";
+          document.body.appendChild(heart);
+
+          requestAnimationFrame(() => {
+            heart.style.transform = "translateY(-100px) scale(1.5)";
+            heart.style.opacity = "0";
+          });
+
+          setTimeout(() => heart.remove(), 800);
+        });
+
+        // ===== 100 Gründe Logik =====
+        let lastReasonIndex = -1;
+        $("reasonButton").addEventListener("click", () => {
+          let idx;
+          do {
+            idx = Math.floor(Math.random() * LOVE_REASONS.length);
+          } while (idx === lastReasonIndex && LOVE_REASONS.length > 1);
+
+          lastReasonIndex = idx;
+          $("reasonNumber").textContent = "Grund #" + (idx + 1) + " von " + LOVE_REASONS.length;
+          $("reasonText").textContent = LOVE_REASONS[idx];
+        });
+
+        // ===== Farbwahl =====
+        $("themeToggle").addEventListener("click", (e) => {
+          e.stopPropagation();
+          $("themePanel").classList.toggle("open");
+        });
+        document.querySelectorAll(".swatch").forEach((s) => {
+          s.addEventListener("click", () => {
+            const theme = s.dataset.theme;
+            document.documentElement.setAttribute("data-theme", theme);
+            storageSet("deepika-theme", theme);
+            document.querySelectorAll(".swatch").forEach(btn => btn.classList.toggle("active", btn === s));
+            $("themePanel").classList.remove("open");
+          });
+        });
+        document.addEventListener("click", (e) => {
+          if ($("themePanel") && !$("themePanel").contains(e.target) && e.target.id !== "themeToggle") {
+            $("themePanel").classList.remove("open");
+          }
+        });
+
+        // ===== Notizblock =====
+        const NOTE_KEY = "deepika-shared-note";
+        $("noteButton").addEventListener("click", () => {
+          $("noteText").value = storageGet(NOTE_KEY) || "";
+          $("noteModal").classList.add("open");
+          setTimeout(() => $("noteText").focus(), 50);
+        });
+        $("noteDiscard").addEventListener("click", () => {
+          $("noteModal").classList.remove("open");
+        });
+        $("noteSave").addEventListener("click", () => {
+          storageSet(NOTE_KEY, $("noteText").value);
+          $("noteModal").classList.remove("open");
+          toast("Notiz gespeichert ✔️");
+        });
+        if($("noteUnlock")) {
+          $("noteUnlock").addEventListener("click", () => {
+            toast("Bearbeitungsmodus aktiv.");
+          });
+        }
+
+        // ===== Daten & GitHub Sync =====
+        let state = { updatedAt: 0, memories: SEED.map(m => ({...m})) };
+
+        function readLocal() {
+          try {
+            const data = JSON.parse(storageGet("deepika-memories"));
+            if (data && Array.isArray(data.memories)) return data;
+          } catch (e) {}
+          return null;
+        }
+
+        async function readRemote() {
+          try {
+            const res = await fetch(DATA_FILE + "?t=" + Date.now(), { cache: "no-store" });
+            if (res.ok) {
+              const data = await res.json();
+              if (data && Array.isArray(data.memories)) return data;
+            }
+          } catch (e) {}
+          return null;
+        }
+
+        async function loadData() {
+          const local = readLocal();
+          const remote = await readRemote();
+          const candidates = [local, remote].filter(Boolean);
+          if (candidates.length) {
+            candidates.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+            state = candidates[0];
+          }
+          renderList();
+        }
+
+        function saveLocal() {
+          storageSet("deepika-memories", JSON.stringify(state));
+        }
+
+        function utf8ToBase64(text) {
+          return btoa(unescape(encodeURIComponent(text)));
+        }
+
+        async function pushToGithub(token) {
+          const api = "https://api.github.com/repos/" + GITHUB_OWNER + "/" + GITHUB_REPO + "/contents/" + DATA_FILE;
+          const headers = { "Authorization": "Bearer " + token, "Accept": "application/vnd.github+json" };
+
+          let sha;
+          const current = await fetch(api, { headers: headers, cache: "no-store" });
+          if (current.ok) {
+            sha = (await current.json()).sha;
+          } else if (current.status !== 404) {
+            throw new Error("GitHub-Fehler " + current.status);
+          }
+
+          const body = {
+            message: "Erinnerungen aktualisiert",
+            content: utf8ToBase64(JSON.stringify(state, null, 2))
+          };
+          if (sha) body.sha = sha;
+
+          const res = await fetch(api, {
+            method: "PUT",
+            headers: Object.assign({ "Content-Type": "application/json" }, headers),
+            body: JSON.stringify(body)
+          });
+
+          if (!res.ok) throw new Error("GitHub-Fehler " + res.status);
+        }
+
+        async function persist(token) {
+          state.updatedAt = Date.now();
+          saveLocal();
+          renderList();
+
+          if (!token) {
+            toast("Gespeichert (nur auf diesem Gerät, da kein Token vorliegt).");
+            return;
+          }
+
+          try {
+            await pushToGithub(token);
+            toast("Gespeichert ✅ In ca. 1 Minute für alle sichtbar.");
+          } catch (e) {
+            toast("Nur lokal gespeichert. GitHub Fehler: " + e.message);
+          }
+        }
+
+        function renderList() {
+          const list = $("memoryList");
+          list.textContent = "";
+
+          const sorted = state.memories.slice().sort((a, b) => {
+            if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+            return String(b.id).localeCompare(String(a.id));
+          });
+
+          sorted.forEach((m) => {
+            const card = document.createElement("button");
+            card.type = "button";
+            card.className = "memory-card";
+            card.innerHTML = `
+              <span class="memory-icon">${m.emoji}</span>
+              <span class="memory-info">
+                <span class="memory-date">${formatDate(m.date)}</span>
+                <span class="memory-description">${m.desc}</span>
+              </span>
+              <span class="arrow">›</span>
+            `;
+            card.addEventListener("click", () => openMemory(m.id));
+            list.appendChild(card);
+          });
+        }
+
+        let currentId = null;
+        function openMemory(id) {
+          const m = state.memories.find((x) => x.id === id);
+          if (!m) return;
+          currentId = id;
+          $("memoryEmoji").textContent = m.emoji;
+          $("memoryTitle").textContent = m.desc;
+          $("memoryDate").textContent = formatDate(m.date);
+
+          const text = $("memoryText");
+          if (m.text && m.text.trim()) {
+            text.textContent = m.text;
+            text.className = "";
+          } else {
+            text.textContent = "Hier steht noch kein Text. Tipp unten auf „Bearbeiten“. ✏️";
+            text.className = "empty";
+          }
+          $("memoryFooter").textContent = m.footer || DEFAULT_FOOTER;
+          show("memoryPage");
+        }
+
+        $("memoryBack").addEventListener("click", () => show("website"));
+
+        // ===== Editor =====
+        let editingId = null;
+        let selectedEmoji = "❤️";
+
+        function setEmoji(emoji) {
+          selectedEmoji = emoji;
+          $("emojiPreview").textContent = emoji;
+          document.querySelectorAll(".emoji-option").forEach((b) => {
+            b.classList.toggle("selected", b.dataset.emoji === emoji);
+          });
+        }
+
+        EMOJIS.forEach((emoji) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "emoji-option";
+          b.dataset.emoji = emoji;
+          b.textContent = emoji;
+          b.addEventListener("click", () => { $("emojiCustom").value = ""; setEmoji(emoji); });
+          $("emojiGrid").appendChild(b);
+        });
+
+        $("emojiCustom").addEventListener("input", (e) => {
+          const symbol = firstSymbol(e.target.value);
+          if (symbol) setEmoji(symbol);
+        });
+
+        function todayIso() {
+          const d = new Date();
+          const pad = (n) => String(n).padStart(2, "0");
+          return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+        }
+
+        function openEditor(id) {
+          editingId = id || null;
+          const m = id ? state.memories.find((x) => x.id === id) : null;
+          $("editorHeading").textContent = m ? "Erinnerung bearbeiten ✏️" : "Neue Erinnerung ❤️";
+          $("emojiCustom").value = "";
+          setEmoji(m ? m.emoji : "❤️");
+          $("dateInput").value = m ? m.date : todayIso();
+          $("descInput").value = m ? m.desc : "";
+          $("textInput").value = m ? m.text : "";
+          $("footerInput").value = m ? (m.footer || DEFAULT_FOOTER) : DEFAULT_FOOTER;
+          $("deleteButton").style.display = m ? "block" : "none";
+          show("editorPage");
+        }
+
+        $("addButton").addEventListener("click", () => openEditor(null));
+        $("editButton").addEventListener("click", () => openEditor(currentId));
+        $("editorBack").addEventListener("click", () => {
+          if (editingId) openMemory(editingId); else show("website");
+        });
+
+        // ===== PIN-Abfrage =====
+        let pinAction = null;
+        function askPin(action) {
+          pinAction = action;
+          $("pinInput").value = "";
+          $("pinError").textContent = "";
+          $("tokenInput").value = "";
+          $("tokenBlock").classList.toggle("show", !storageGet("deepika-token"));
+          $("pinModal").classList.add("open");
+          setTimeout(() => $("pinInput").focus(), 50);
+        }
+
+        function closePin() {
+          $("pinModal").classList.remove("open");
+          pinAction = null;
+        }
+
+        $("pinCancel").addEventListener("click", closePin);
+        $("pinOk").addEventListener("click", () => {
+          const EDIT_PIN = "67";
+          if ($("pinInput").value !== EDIT_PIN) {
+            $("pinError").textContent = "Falscher PIN 😜";
+            $("pinInput").value = "";
+            $("pinInput").focus();
+            return;
+          }
+          const newToken = $("tokenInput").value.trim();
+          if (newToken) storageSet("deepika-token", newToken);
+          const token = storageGet("deepika-token");
+          const action = pinAction;
+          closePin();
+          if (action) action(token);
+        });
+        $("pinInput").addEventListener("keydown", (e) => {
+          if (e.key === "Enter") $("pinOk").click();
+        });
+
+        // ===== Speichern und Löschen =====
+        $("saveButton").addEventListener("click", () => {
+          const desc = $("descInput").value.trim();
+          const date = $("dateInput").value;
+          if (!date) { toast("Bitte ein Datum aussuchen. 📅"); return; }
+          if (!desc) { toast("Bitte eine kurze Beschreibung schreiben. ✍️"); return; }
+
+          const entry = {
+            id: editingId || ("m" + Date.now()),
+            emoji: selectedEmoji,
+            date: date,
+            desc: desc,
+            text: $("textInput").value,
+            footer: $("footerInput").value.trim() || DEFAULT_FOOTER
+          };
+
+          askPin(async (token) => {
+            const index = state.memories.findIndex((x) => x.id === entry.id);
+            if (index >= 0) state.memories[index] = entry; else state.memories.push(entry);
+            show("website");
+            await persist(token);
+          });
+        });
+
+        $("deleteButton").addEventListener("click", () => {
+          if (!editingId) return;
+          if (!confirm("Diese Erinnerung wirklich löschen?")) return;
+          askPin(async (token) => {
+            state.memories = state.memories.filter((x) => x.id !== editingId);
+            show("website");
+            await persist(token);
+          });
+        });
+        
+        if ($("encryptRepoButton")) {
+          $("encryptRepoButton").addEventListener("click", () => {
+             toast("Diese Verschlüsselungsfunktion wird derzeit vorbereitet.");
+          });
+        }
+
+        // ===== Fotos und Videos (Galerie) =====
+        const MEDIA_FILE = "media.json";
+        let media = { items: [] };
+        let sessionItems = [];
+        let viewList = [];
+        let viewIndex = 0;
+        let uploadKind = "photo";
+
+        async function loadMedia() {
+          try {
+            const res = await fetch(MEDIA_FILE + "?t=" + Date.now(), { cache: "no-store" });
+            if (res.ok) {
+              const data = await res.json();
+              if (data && Array.isArray(data.items)) media = data;
+            }
+          } catch (e) {}
+          renderMedia();
+        }
+
+        function itemsOf(kind) {
+          const seen = new Set();
+          return sessionItems.concat(media.items).filter(i => i.type === kind && !seen.has(i.id) && seen.add(i.id)).sort((a,b) => (b.added||0)-(a.added||0));
+        }
+
+        function renderGrid(kind) {
+          const grid = $(kind === "photo" ? "photoGrid" : "videoGrid");
+          const list = itemsOf(kind);
+          grid.textContent = "";
+          $(kind === "photo" ? "photoEmpty" : "videoEmpty").style.display = list.length ? "none" : "block";
+
+          list.forEach((item, index) => {
+            const tile = document.createElement("div");
+            tile.className = "tile";
+            const src = item.src || item.file;
+            if (kind === "photo") {
+              const img = document.createElement("img");
+              img.src = src;
+              tile.appendChild(img);
+            } else {
+              const video = document.createElement("video");
+              video.src = src + "#t=0.1";
+              tile.appendChild(video);
+              const play = document.createElement("span");
+              play.className = "play";
+              play.textContent = "▶";
+              tile.appendChild(play);
+            }
+            tile.addEventListener("click", () => openViewer(kind, index));
+            grid.appendChild(tile);
+          });
+        }
+
+        function renderMedia() { renderGrid("photo"); renderGrid("video"); }
+
+        $("photoButton").addEventListener("click", () => show("photoPage"));
+        $("videoButton").addEventListener("click", () => show("videoPage"));
+        $("photoBack").addEventListener("click", () => show("website"));
+        $("videoBack").addEventListener("click", () => show("website"));
+
+        // ===== Großansicht (Viewer) =====
+        function showViewerItem() {
+          const item = viewList[viewIndex];
+          const body = $("viewerBody");
+          body.textContent = "";
+          if (!item) return;
+
+          const src = item.src || item.file;
+          if (item.type === "photo") {
+            const img = document.createElement("img");
+            img.src = src;
+            body.appendChild(img);
+            $("viewerControls").classList.remove("show");
+          } else {
+            const video = document.createElement("video");
+            video.src = src;
+            video.controls = true;
+            video.autoplay = true;
+            video.playsInline = true;
+            body.appendChild(video);
+            $("viewerControls").classList.add("show");
+          }
+          $("viewerPrev").disabled = viewIndex <= 0;
+          $("viewerNext").disabled = viewIndex >= viewList.length - 1;
+        }
+
+        function openViewer(kind, index) {
+          viewList = itemsOf(kind);
+          viewIndex = index;
+          showViewerItem();
+          $("viewer").classList.add("open");
+        }
+
+        $("viewerClose").addEventListener("click", () => {
+          $("viewerBody").textContent = "";
+          $("viewer").classList.remove("open");
+        });
+        $("viewerPrev").addEventListener("click", () => { if(viewIndex>0){ viewIndex--; showViewerItem(); } });
+        $("viewerNext").addEventListener("click", () => { if(viewIndex<viewList.length-1){ viewIndex++; showViewerItem(); } });
+        $("skipBack").addEventListener("click", () => { const v = $("viewerBody").querySelector("video"); if(v) v.currentTime-=10; });
+        $("skipFwd").addEventListener("click", () => { const v = $("viewerBody").querySelector("video"); if(v) v.currentTime+=10; });
+
+        $("photoUpload").addEventListener("click", () => { uploadKind = "photo"; $("fileInput").click(); });
+        $("videoUpload").addEventListener("click", () => { uploadKind = "video"; $("fileInput").click(); });
+
+        // Init Data und Start der Herz-Animation
+        loadData();
+        loadMedia();
+        startHeartRain();
+      }
+    })();
+  </script>
+</body>
+</html>
